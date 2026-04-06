@@ -1,6 +1,9 @@
 # Base Node 22 slim
 FROM node:22-bullseye-slim
 
+# 🔥 EVITA TRAVAMENTO DO DEBCONF
+ENV DEBIAN_FRONTEND=noninteractive
+
 # Instalar Chromium e dependências
 RUN apt-get update && apt-get install -y \
     chromium \
@@ -15,23 +18,26 @@ RUN apt-get update && apt-get install -y \
     libxrandr2 \
     libgbm1 \
     libasound2 \
-    --no-install-recommends && rm -rf /var/lib/apt/lists/*
+    --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 
 # Diretório de trabalho
 WORKDIR /app
 
-# Copiar package.json e instalar dependências
+# Copiar package.json
 COPY package*.json ./
-RUN npm install
+
+# 🔥 INSTALA MAIS RÁPIDO
+RUN npm install --omit=dev
 
 # Copiar o código
 COPY . .
 
-# Variáveis de ambiente para Puppeteer
+# Variáveis do Puppeteer
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 
-# Pasta de sessão persistente
+# Persistência da sessão
 VOLUME /app/session
 
 # Rodar o bot
